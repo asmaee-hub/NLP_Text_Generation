@@ -79,9 +79,7 @@ if st.sidebar.button("Lancer la Comparaison ", type="primary"):
                 gpt2_output = gpt2_generator.generate(
                     prompt=prompt_input,
                     max_new_tokens=int(max_tokens),
-                    temperature=float(temperature),
-                    top_k=50,
-                    top_p=0.9
+                    do_sample=False
                 )
                 gpt2_time = time.perf_counter() - start_gpt2
                 st.caption(f" Temps de génération : {gpt2_time:.2f} s")

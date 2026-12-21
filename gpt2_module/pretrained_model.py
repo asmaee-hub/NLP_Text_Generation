@@ -63,16 +63,23 @@ class PretrainedModelGenerator:
         )
 
         # Génération de texte avec désactivation du calcul du gradient
-        with torch.no_grad():
-            outputs = self.model.generate(
-                **inputs,
-                max_new_tokens=max_new_tokens,
-                temperature=temperature,
-                top_k=top_k,
-                top_p=top_p,
-                do_sample=do_sample,
-                pad_token_id=self.tokenizer.pad_token_id,
+        generation_kwargs = {
+            "max_new_tokens": max_new_tokens,
+            "do_sample": do_sample,
+            "pad_token_id": self.tokenizer.pad_token_id,
+        }
+
+        if do_sample:
+            generation_kwargs.update(
+                {
+                    "temperature": temperature,
+                    "top_k": top_k,
+                    "top_p": top_p,
+                }
             )
+
+        with torch.no_grad():
+            outputs = self.model.generate(**inputs, **generation_kwargs)
 
         # Décodage des tokens générés en texte lisible
         generated_text = self.tokenizer.decode(outputs[0], skip_special_tokens=True)
